@@ -1,0 +1,553 @@
+<section
+  class="pd-section"
+  id="pd-overview"
+  aria-labelledby="pd-overview-h"
+  data-toc="Overview"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">01</span> Overview
+  </p>
+  <h3 class="pd-h3" id="pd-overview-h" tabindex="-1">
+    A text protocol over raw TCP, one thread per client
+  </h3>
+  <div class="pd-prose">
+    <p>
+      A key-value server written with nothing but Python's standard library.
+      <code>server.py</code> listens on port 3490, starts one thread per
+      connection, at most <code>--max-connections</code> at once (100 by
+      default, limited by a <code>threading.BoundedSemaphore</code>), and
+      answers five text commands: <code>SET key value</code>,
+      <code>GET key</code>, <code>REMOVE key</code>, <code>PRINT</code> and
+      <code>quit</code>. Every change is persisted to <code>store.txt</code>,
+      one <code>key⇥value</code> line per entry, and loaded again on start. On
+      Ctrl+C it stops accepting, lets running commands finish, and closes each
+      open connection before exiting.
+    </p>
+    <p>
+      <code>client.py</code> is the matching interactive client: it sends one
+      line, waits for one response, and prints it.
+    </p>
+  </div>
+  <dl class="pd-facts">
+    <div>
+      <dt>Timeline</dt>
+      <dd>Mar – Apr 2025</dd>
+    </div>
+    <div>
+      <dt>Stack</dt>
+      <dd>Python standard library only</dd>
+    </div>
+    <div>
+      <dt>Network</dt>
+      <dd>
+        <code>0.0.0.0:3490</code>, <code>listen(10)</code>,
+        <code>recv(1024)</code>
+      </dd>
+    </div>
+    <div>
+      <dt>Persistence</dt>
+      <dd><code>store.txt</code>, rewritten on every change</dd>
+    </div>
+  </dl>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-demo"
+  data-toc="Try it"
+  aria-labelledby="pd-demo-h"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">02</span> Try it
+  </p>
+  <div class="demo" data-demo="kv">
+    <div class="demo-head">
+      <div>
+        <h3 class="demo-title" id="pd-demo-h" tabindex="-1">
+          Key-value server console
+        </h3>
+        <p class="demo-desc">
+          Type commands to the real server.py, running in this tab, and inspect
+          its store, its events and its diagnostics. Recordings of real native
+          runs show what a browser can't: threads, sockets and lock contention.
+        </p>
+      </div>
+      <span class="demo-pill">Runs in your browser</span>
+    </div>
+    <div class="fidelity">
+      <span class="fidelity-label"
+        >The real server code, in Python, in your browser</span
+      >
+      <p>
+        Every reply, stored value and event here comes from key-value-storage's
+        own <code>server.py</code> and <code>observability.py</code> at commit
+        <code data-pyodide-pin="kv">9405892</code>, running in Pyodide
+        <span data-pyodide-fact="kv:pyodide.version">314.0.7</span> (CPython
+        <span data-pyodide-fact="kv:pyodide.python">3.14.2</span> compiled to
+        WebAssembly) in this tab. Nothing you type leaves your browser.
+      </p>
+      <details>
+        <summary>What runs here</summary>
+        <ul>
+          <li>
+            Source:
+            <a
+              href="https://github.com/BrianKYildirim/key-value-storage/tree/9405892c8b008d782678634d3afd96d1170a0ac9"
+              target="_blank"
+              rel="noopener noreferrer"
+              >the key-value-storage tree at this commit</a
+            >, the
+            <a
+              href="scripts/demos/kv-py/kv.manifest.json"
+              target="_blank"
+              rel="noopener noreferrer"
+              >build manifest</a
+            >
+            and the vendored
+            <a
+              href="scripts/demos/kv-py/server.py"
+              target="_blank"
+              rel="noopener noreferrer"
+              >server.py</a
+            >.
+          </li>
+          <li>
+            Each command goes through <code>Session.handle</code>, the same step
+            <code>server.py</code> runs for every message it receives over TCP,
+            with the real <code>KeyValueStore</code>,
+            <code>CommandParser</code> and <code>Observer</code>. The
+            <code>Server</code> object is built with its defaults and never
+            started, so nothing listens; its diagnostics show the configured
+            host and port with <code>running</code> false.
+          </li>
+          <li>
+            The Python runtime loads from <code>cdn.jsdelivr.net</code> at a
+            pinned version on your first command. The manifest records the
+            sha256 of every file the demo loads, and this site's automated
+            checks verify them and that the vendored code is identical to the
+            commit above.
+          </li>
+          <li>
+            Parity: a test runs the same command scripts through native CPython
+            <span data-pyodide-fact="kv:native.python">3.11.18</span> on Ubuntu
+            (WSL2) and through this build. It requires identical replies,
+            <code>store.txt</code> bytes, storage state, events and diagnostics,
+            apart from clock readings, thread ids, the process id and a memory
+            estimate that depends on pointer size.
+          </li>
+          <li>
+            What your browser can't do:
+            <ul>
+              <li>
+                No operating-system threads: everything runs on one thread.
+              </li>
+              <li>
+                No TCP sockets: no connections, no <code>recv()</code> framing
+                and no connection limit.
+              </li>
+              <li>
+                No real lock contention: the lock is taken and released, never
+                contended.
+              </li>
+              <li>
+                <code>store.txt</code> lives in the browser's in-memory file
+                system for this tab only, so a reload starts empty.
+              </li>
+              <li>
+                Timers are coarse, so measured durations are browser readings
+                that can show 0 and say nothing about <code>server.py</code>'s
+                speed.
+              </li>
+              <li>
+                <code>memory_bytes</code> is an estimate for 32-bit WebAssembly.
+              </li>
+              <li>The process id shown is a constant, not a process.</li>
+            </ul>
+          </li>
+          <li>
+            Recordings: the panel below the console steps through real
+            <code>server.py</code> runs over real TCP, captured on Ubuntu
+            (WSL2); each recording's header names its own commit and capture
+            date.
+          </li>
+        </ul>
+      </details>
+    </div>
+    <div class="demo-mount"></div>
+    <div class="demo-status">
+      <span role="status" aria-live="polite"></span
+      ><button class="btn-ghost" type="button">Reset demo</button>
+    </div>
+  </div>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-how-it-works"
+  aria-labelledby="pd-how-it-works-h"
+  data-toc="How it works"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">03</span> How it works
+  </p>
+  <h3 class="pd-h3" id="pd-how-it-works-h" tabindex="-1">
+    Every request takes the same path through one lock
+  </h3>
+  <figure class="pd-diagram">
+    <div class="pd-flow">
+      <div class="pd-node">accept()<small>main thread</small></div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node">
+        daemon thread<small>one per connection, bounded</small>
+      </div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node">recv(1024)</div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node">CommandParser</div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node is-focus">store.lock<small>RLock</small></div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node">dict + store.txt<small>full rewrite</small></div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node">sendall()</div>
+    </div>
+    <figcaption>
+      Connections run in parallel threads, but every store operation passes
+      through the same lock.
+    </figcaption>
+  </figure>
+  <figure class="pd-code">
+    <figcaption>
+      <span>server.py · Server.handle_client</span>
+      <span class="pd-src">as of <code>9d05eaf</code></span
+      ><a
+        href="https://github.com/BrianKYildirim/key-value-storage/blob/9d05eafd13db75b384f60c7b0bc13e736285406e/server.py#L297-L331"
+        target="_blank"
+        rel="noopener noreferrer"
+        >view on GitHub</a
+      >
+    </figcaption>
+    <pre
+      tabindex="0"
+    ><code data-claim-waiver="verbatim source excerpt pinned to a commit">while True:
+    receiving = True  # While waiting for data, an error during shutdown is not the client's fault.
+    try:
+        data = client_socket.recv(1024)  # Reads up to 1024 bytes from the client.
+        receiving = False
+        if not data:
+            if self._closing:  # stop() shut the connection down, not the client.
+                self._report_shutdown_close(client_address)
+            else:
+                print(f"Client {client_address} disconnected.")
+                if obs is not None:
+                    obs.peer_disconnected()
+            break
+        if obs is not None:
+            obs.bytes_received(len(data))
+        message = data.decode().strip()
+        if obs is not None:
+            obs.decoded(message)
+        print(f"Received from {client_address}: {message}")
+        if message.lower() == "quit":
+            print(f"Client {client_address} requested to quit.")
+            if obs is not None:
+                obs.quit_requested()
+            break  # Decodes the received bytes, strips extra whitespace, and checks for a “quit” command.
+
+        response = self.parser.parse_and_execute(message)
+        payload = response.encode()
+        if obs is not None:
+            obs.response_ready(len(payload))
+        client_socket.sendall(payload)
+        if obs is not None:
+            obs.response_sent()
+        # Passes the message to CommandParser and sends the resulting response back to the client.
+
+        print(f"Response sent to {client_address}: {response.strip()}")</code></pre>
+  </figure>
+  <div class="pd-sub">
+    <h4 class="pd-h4">Thread per connection, under the GIL</h4>
+    <div class="pd-prose">
+      <p>
+        CPython's global interpreter lock lets one thread run Python code at a
+        time, but a thread blocked in <code>recv()</code>,
+        <code>sendall()</code> or a file write releases it. A server that mostly
+        waits on sockets therefore still serves clients concurrently. The cost
+        is one operating-system thread per open connection; a bounded semaphore
+        caps how many exist at once, and further clients wait in the listen
+        backlog until a slot frees up.
+      </p>
+    </div>
+  </div>
+  <div class="pd-sub">
+    <h4 class="pd-h4">Persistence by full rewrite</h4>
+    <div class="pd-prose">
+      <p>
+        Every <code>SET</code>, and every <code>REMOVE</code> that finds its
+        key, reopens <code>store.txt</code> for writing and writes the whole
+        dictionary. The file always matches memory after a successful write, but
+        each write costs time proportional to the whole store, and a crash in
+        the middle of one can leave the file truncated.
+      </p>
+    </div>
+  </div>
+  <div class="pd-sub">
+    <h4 class="pd-h4">A protocol without framing</h4>
+    <div class="pd-prose">
+      <p>
+        A command is whatever one <code>recv(1024)</code> returns. TCP is a byte
+        stream, so two quick sends can arrive in one read and a long one can be
+        split. <code>client.py</code> also reads exactly one
+        <code>recv(1024)</code> per response, so a <code>PRINT</code> longer
+        than
+        <span data-claim="kv.design.client_recv_bytes">1024 bytes</span> leaves
+        the rest in the socket, and the next command shows the leftover instead
+        of its own answer. The framing recording in the demo above shows a long
+        message split across reads, from a real run.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-challenge"
+  aria-labelledby="pd-challenge-h"
+  data-toc="Engineering challenge"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">04</span> Engineering challenge
+  </p>
+  <h3 class="pd-h3" id="pd-challenge-h" tabindex="-1">
+    Keeping the dictionary and the file consistent across threads
+  </h3>
+  <dl class="pd-decision">
+    <div>
+      <dt>The problem</dt>
+      <dd>
+        Two clients writing at once could interleave a dictionary update with
+        another thread's file rewrite, leaving <code>store.txt</code> out of
+        step with memory.
+      </dd>
+    </div>
+    <div>
+      <dt>Options considered</dt>
+      <dd>
+        <ul>
+          <li><b>No lock.</b> Works until two writes overlap.</li>
+          <li>
+            <b>A lock per key.</b> More concurrency, but every write rewrites
+            the whole file anyway.
+          </li>
+          <li>
+            <b
+              >One lock around every store operation, including the file
+              write.</b
+            >
+          </li>
+        </ul>
+      </dd>
+    </div>
+    <div>
+      <dt>Decision</dt>
+      <dd>
+        A single <code>threading.RLock</code> guards every
+        <code>KeyValueStore</code> method, and the file rewrite happens while it
+        is held.
+      </dd>
+    </div>
+    <div>
+      <dt>Why</dt>
+      <dd>
+        Simple and correct at this scale: each write updates memory and disk as
+        one step, and readers never see a half-applied change. Honestly, the
+        RLock is never re-entered, because <code>save()</code> doesn't take the
+        lock, so a plain <code>Lock</code> would do the same job. And holding
+        the lock during disk I/O makes every client wait for each write.
+      </dd>
+    </div>
+  </dl>
+  <figure class="pd-code">
+    <figcaption>
+      <span>server.py · KeyValueStore.set</span>
+      <span class="pd-src">as of <code>9d05eaf</code></span
+      ><a
+        href="https://github.com/BrianKYildirim/key-value-storage/blob/9d05eafd13db75b384f60c7b0bc13e736285406e/server.py#L134-L143"
+        target="_blank"
+        rel="noopener noreferrer"
+        >view on GitHub</a
+      >
+    </figcaption>
+    <pre tabindex="0"><code>def set(self, key, value):
+    with self.lock:  # Ensures that updating the store and saving to disk are atomic operations.
+        obs = self.observer
+        if obs is not None:
+            existed = key in self.store
+        self.store[key] = value
+        if obs is not None:
+            obs.store_mutated("set", key, value, existed, len(self.store))
+        self.save()
+    return f"Added key '{key}' with value '{value}'\n"  # Confirms that the key has been added.</code></pre>
+  </figure>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-results"
+  aria-labelledby="pd-results-h"
+  data-toc="Results"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">05</span> Results
+  </p>
+  <h3 class="pd-h3" id="pd-results-h" tabindex="-1">
+    A working protocol you can drive yourself
+  </h3>
+  <ul class="pd-metrics">
+    <li>
+      <span class="v">Custom</span
+      ><span class="l">text protocol over raw TCP sockets</span
+      ><span class="pd-src">Site copy</span>
+    </li>
+    <li>
+      <span class="v">Live</span
+      ><span class="l"
+        >replies, storage state and events from the real
+        <code>server.py</code> running in your browser (Pyodide) in the demo
+        above; no speed figure comes from the browser</span
+      ><span class="pd-src">Live in demo</span>
+    </li>
+    <li>
+      <span class="v" data-claim="kv.off.c1.cmd_per_s.ubuntu-wsl2">10,711</span
+      ><span class="l"
+        >commands per second with 1 client and observability off, on
+        <span
+          data-claim="kv.off.c1.cmd_per_s.ubuntu-wsl2"
+          data-claim-field="environment"
+          >Ubuntu on WSL2</span
+        >; range
+        <span
+          data-claim="kv.off.c1.cmd_per_s.ubuntu-wsl2"
+          data-claim-field="spread"
+          >10,489–12,074</span
+        ></span
+      ><span class="pd-src"
+        >median of
+        <span data-claim="kv.off.c1.cmd_per_s.ubuntu-wsl2" data-claim-field="n"
+          >5 runs</span
+        ></span
+      >
+    </li>
+    <li>
+      <span class="v" data-claim="kv.off.c16.cmd_per_s.ubuntu-wsl2">7,738</span
+      ><span class="l"
+        >commands per second with 16 clients and observability off, on
+        <span
+          data-claim="kv.off.c16.cmd_per_s.ubuntu-wsl2"
+          data-claim-field="environment"
+          >Ubuntu on WSL2</span
+        >; range
+        <span
+          data-claim="kv.off.c16.cmd_per_s.ubuntu-wsl2"
+          data-claim-field="spread"
+          >7,590–9,018</span
+        ></span
+      ><span class="pd-src"
+        >median of
+        <span data-claim="kv.off.c16.cmd_per_s.ubuntu-wsl2" data-claim-field="n"
+          >5 runs</span
+        ></span
+      >
+    </li>
+    <li>
+      <span class="v" data-claim="kv.ring_vs_off.c16.ubuntu-wsl2">0.61×</span
+      ><span class="l"
+        >of the throughput with observability off, at 16 clients, when the
+        in-memory event buffer and the inspection endpoint are on (an
+        instrumented build), on
+        <span
+          data-claim="kv.ring_vs_off.c16.ubuntu-wsl2"
+          data-claim-field="environment"
+          >Ubuntu on WSL2</span
+        >; range
+        <span
+          data-claim="kv.ring_vs_off.c16.ubuntu-wsl2"
+          data-claim-field="spread"
+          >0.60–0.63×</span
+        ></span
+      ><span class="pd-src"
+        >median ratio of
+        <span data-claim="kv.ring_vs_off.c16.ubuntu-wsl2" data-claim-field="n"
+          >5 runs</span
+        ></span
+      >
+    </li>
+    <li>
+      <span class="v" data-claim="kv.jsonl_vs_off.c16.ubuntu-wsl2">0.26×</span
+      ><span class="l"
+        >of the throughput with observability off, at 16 clients, when every
+        event is also written to a JSONL file (an instrumented build), on
+        <span
+          data-claim="kv.jsonl_vs_off.c16.ubuntu-wsl2"
+          data-claim-field="environment"
+          >Ubuntu on WSL2</span
+        >; range
+        <span
+          data-claim="kv.jsonl_vs_off.c16.ubuntu-wsl2"
+          data-claim-field="spread"
+          >0.22–0.27×</span
+        ></span
+      ><span class="pd-src"
+        >median ratio of
+        <span data-claim="kv.jsonl_vs_off.c16.ubuntu-wsl2" data-claim-field="n"
+          >5 runs</span
+        ></span
+      >
+    </li>
+  </ul>
+  <div class="pd-prose">
+    <p>
+      The load-test figures are for <code>server.py</code> at
+      <code>448c88e</code>, measured with <code>bench/loadtest.py</code> on one
+      laptop: each client, in its own process, sends alternating
+      <code>SET</code> and <code>GET</code> commands to a fresh server on
+      127.0.0.1, and every combination of server and client count ran 5 times,
+      interleaved. A ratio compares runs from the same repeat. The README
+      section
+      <a
+        href="https://github.com/BrianKYildirim/key-value-storage/blob/92ed7329b37d8cf527a1b14fc8740da98afa3263/README.md#what-observability-costs"
+        target="_blank"
+        rel="noopener noreferrer"
+        >What observability costs</a
+      >
+      (as of <code>92ed732</code>) has the method, the machine, and full tables
+      for Ubuntu on WSL2 and native Windows 11. The console above is the best
+      way to see what the protocol does.
+    </p>
+  </div>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-lessons"
+  aria-labelledby="pd-lessons-h"
+  data-toc="Lessons learned"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">06</span> Lessons learned
+  </p>
+  <h3 class="pd-h3" id="pd-lessons-h" tabindex="-1">
+    A byte stream is not a message stream
+  </h3>
+  <div class="pd-prose">
+    <p>
+      TCP delivers bytes, not commands. Without a delimiter or a length prefix,
+      the server only works because each client waits for an answer before
+      sending again.
+    </p>
+    <p>
+      A lock makes a design correct; it doesn't make it fast. Here every client
+      queues behind the same file write.
+    </p>
+  </div>
+</section>

@@ -1,0 +1,497 @@
+<section
+  class="pd-section"
+  id="pd-overview"
+  aria-labelledby="pd-overview-h"
+  data-toc="Overview"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">01</span> Overview
+  </p>
+  <h3 class="pd-h3" id="pd-overview-h" tabindex="-1">
+    A per-key token bucket built for contention
+  </h3>
+  <div class="pd-prose">
+    <p>
+      An in-process rate limiter for C++20. Every key, such as a user id or an
+      IP address, gets its own token bucket with a capacity and a refill rate.
+      <code>allow(key, limit)</code> takes one token if there is one and returns
+      whether the call is allowed, how many whole tokens remain, and how many
+      milliseconds until the next token if it isn't.
+    </p>
+    <p>
+      It is thread-safe with linearizable per-key decisions, ships a C API and
+      an optional JNI bridge for Java, and is covered by GoogleTest unit,
+      concurrency and differential tests plus Google Benchmark suites.
+    </p>
+  </div>
+  <dl class="pd-facts">
+    <div>
+      <dt>Timeline</dt>
+      <dd>Aug – Sep 2025</dd>
+    </div>
+    <div>
+      <dt>Language</dt>
+      <dd>C++20, with C and JNI bindings</dd>
+    </div>
+    <div>
+      <dt>API</dt>
+      <dd>
+        <code>allow</code>, <code>try_acquire</code>, <code>inspect</code>,
+        <code>now_ns</code>, <code>evict_idle</code>, <code>size</code>,
+        <code>clear</code>
+      </dd>
+    </div>
+    <div>
+      <dt>Build</dt>
+      <dd>CMake package, pkg-config, sanitizer builds</dd>
+    </div>
+  </dl>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-demo"
+  data-toc="Try it"
+  aria-labelledby="pd-demo-h"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">02</span> Try it
+  </p>
+  <div class="demo" data-demo="ratelimit">
+    <div class="demo-head">
+      <div>
+        <h3 class="demo-title" id="pd-demo-h" tabindex="-1">
+          Rate Limiter Playground
+        </h3>
+        <p class="demo-desc">
+          Drive the library's token-bucket decision with simulated clients and
+          watch each key's bucket drain and refill.
+        </p>
+      </div>
+      <span class="demo-pill">Runs in your browser</span>
+      <span class="demo-pill demo-pill-synthetic">Synthetic traffic</span>
+    </div>
+    <div class="fidelity">
+      <span class="fidelity-label"
+        >The real library, compiled to WebAssembly</span
+      >
+      <p>
+        Every decision and bucket reading here comes from ratelimit-cpp itself
+        at commit <code data-wasm-pin="ratelimit">b577e6f</code>, compiled to
+        single-threaded WebAssembly and called through its C API
+        (<code>rl_allow_at</code>, <code>rl_inspect_at</code>). The traffic is
+        synthetic and the clock is virtual; nothing here measures speed.
+      </p>
+      <details>
+        <summary>What runs here</summary>
+        <ul>
+          <li>
+            Source:
+            <a
+              href="https://github.com/BrianKYildirim/ratelimit-cpp/tree/b577e6f3b0329c93b7cf869188048eb21d5beff2"
+              target="_blank"
+              rel="noopener noreferrer"
+              >the ratelimit-cpp tree at this commit</a
+            >
+            and the
+            <a
+              href="scripts/demos/wasm/ratelimit.manifest.json"
+              target="_blank"
+              rel="noopener noreferrer"
+              >build manifest</a
+            >.
+          </li>
+          <li>
+            Built by the library's <code>scripts/build-wasm.sh</code> with
+            Emscripten 7.0.0, and rebuilt from the pinned commit to identical
+            bytes. The manifest records the toolchain, the flags and the hash of
+            each file.
+          </li>
+          <li>
+            A parity test replays shared request traces through native builds
+            (GCC and MSVC) and through this WebAssembly build, and requires
+            identical decisions and inspection values. All three builds matched,
+            and this site's automated tests replay the same traces through the
+            shipped module against the recorded native output.
+          </li>
+          <li>
+            Differences from native:
+            <ul>
+              <li>One thread, so there is no lock contention to observe.</li>
+              <li>
+                The demo passes its own virtual time to
+                <code>rl_allow_at</code> and <code>rl_inspect_at</code>. The
+                library's header says that time should come from
+                <code>rl_now_ns</code>.
+              </li>
+              <li>
+                <code>FastClock</code> and the TSC are not used. The one clock
+                reading left, a <code>steady_clock</code> reading that seeds the
+                hash table, only places keys in slots and never changes a
+                decision.
+              </li>
+              <li>
+                <code>rl_evict_idle</code> is not exported, so it is never
+                called.
+              </li>
+              <li>
+                A C++ exception stops the WebAssembly module (the build keeps
+                Emscripten's default exception handling), and the demo then
+                offers Retry, which loads a fresh module. Natively, of the
+                functions the demo calls, only <code>rl_new_inproc</code> (which
+                returns NULL) and <code>rl_free</code> catch exceptions;
+                <code>rl_allow_at</code> and <code>rl_inspect_at</code> have no
+                catch blocks.
+              </li>
+              <li>The toolchain is Emscripten rather than GCC or MSVC.</li>
+            </ul>
+          </li>
+        </ul>
+      </details>
+    </div>
+    <div class="demo-mount"></div>
+    <div class="demo-status">
+      <span role="status" aria-live="polite"></span
+      ><button class="btn-ghost" type="button">Reset</button>
+    </div>
+  </div>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-how-it-works"
+  aria-labelledby="pd-how-it-works-h"
+  data-toc="How it works"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">03</span> How it works
+  </p>
+  <h3 class="pd-h3" id="pd-how-it-works-h" tabindex="-1">
+    One hash, one cache line, one short lock per decision
+  </h3>
+  <figure class="pd-diagram">
+    <div class="pd-flow">
+      <div class="pd-node">
+        hash(key)<small>wyhash, per-limiter seed</small>
+      </div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node">
+        shard<small>hash bits 32+, 128 by default</small>
+      </div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node">
+        slot<small
+          >linear probing, one
+          <span data-claim="rl.design.slot_bytes">64-byte</span> slot per cache
+          line, keys ≤
+          <span data-claim="rl.design.inline_key_bytes">28 bytes</span>
+          inline</small
+        >
+      </div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node">
+        per-slot version lock<small
+          >spin with exponential backoff, then yield</small
+        >
+      </div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node is-focus">
+        refill + take<small>integer nanotokens</small>
+      </div>
+    </div>
+    <figcaption>
+      A decision touches one key's cache line: the shard and slot come from one
+      hash, and only that slot is locked.
+    </figcaption>
+  </figure>
+  <div class="pd-sub">
+    <h4 class="pd-h4">Exact refill without floating point</h4>
+    <div class="pd-prose">
+      <p>
+        Balances are stored in nanotokens (10<sup>9</sup> per token). Refilling
+        for <code>dt</code> nanoseconds at <code>rate</code> tokens per second
+        then adds exactly <code>dt × rate</code> nanotokens: one 64-bit multiply
+        with an overflow check, no division and no rounding drift between calls.
+        Long idle periods and huge rates saturate at capacity instead of
+        wrapping.
+      </p>
+    </div>
+    <figure class="pd-code">
+      <figcaption>
+        <span>src/inproc_rate_limiter.cpp · consume()</span>
+        <span class="pd-src">as of <code>6d436a8</code></span
+        ><a
+          href="https://github.com/BrianKYildirim/ratelimit-cpp/blob/6d436a88018b207211ae120fee4df1dc703c5dfe/src/inproc_rate_limiter.cpp#L548-L562"
+          target="_blank"
+          rel="noopener noreferrer"
+          >view on GitHub</a
+        >
+      </figcaption>
+      <pre
+        tabindex="0"
+      ><code>const uint64_t cap = std::min(limit.capacity, kMaxCapacity) * kUnit;
+const uint64_t rate = limit.refill_per_sec;
+uint64_t tokens = std::min(tokens_io, cap); // capacity may have been lowered
+uint64_t at = last;
+if (now &gt; last) {
+    uint64_t add;
+    if (mul_overflow(now - last, rate, &amp;add) || add &gt;= cap - tokens) tokens = cap;
+    else tokens += add;
+    at = now;
+}
+if (tokens &gt;= kUnit) {
+    tokens_io = tokens - kUnit;
+    last = at;
+    return Out::allowed(tokens_io, cap, rate);
+}</code></pre>
+    </figure>
+  </div>
+  <div class="pd-sub">
+    <h4 class="pd-h4">Lookups without a shared lock</h4>
+    <div class="pd-prose">
+      <p>
+        Each shard publishes its hash table as a single word, so a lookup reads
+        the table without taking any lock and can prefetch the key's slot before
+        the clock is read. Inserts take the shard's mutex, and a new key usually
+        fills an empty slot in place; growth and eviction build a new table, and
+        the old one is freed by epoch-based reclamation only once no reader can
+        still be inside it.
+      </p>
+    </div>
+  </div>
+  <div class="pd-sub">
+    <h4 class="pd-h4">Denying without writing</h4>
+    <div class="pd-prose">
+      <p>
+        A denial less than
+        <span data-claim="rl.design.quiet_denial_ms">1 ms</span> after the key's
+        recorded time changes nothing, so a thread that recently saw a key
+        denied decides from a seqlock snapshot without taking the slot's lock. A
+        flood of requests for one over-limit key then leaves its cache line
+        shared by every core instead of bouncing between them. Refill is linear
+        and exact, so skipping those writes changes no later verdict.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-challenge"
+  aria-labelledby="pd-challenge-h"
+  data-toc="Engineering challenge"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">04</span> Engineering challenge
+  </p>
+  <h3 class="pd-h3" id="pd-challenge-h" tabindex="-1">
+    A hot over-limit key made every core write the same cache line
+  </h3>
+  <dl class="pd-decision">
+    <div>
+      <dt>The problem</dt>
+      <dd>
+        When many threads hit one key that is over its limit, every denial still
+        wrote the key's balance and timestamp. Each write pulls the cache line
+        into one core exclusively, so the line bounced between cores and a flood
+        of requests for one key could not scale across them.
+      </dd>
+    </div>
+    <div>
+      <dt>Options considered</dt>
+      <dd>
+        <ul>
+          <li>
+            <b><code>std::mutex</code> per shard.</b> Simple and correct, but
+            every decision for a hot key serializes on one mutex, and every
+            denial still writes.
+          </li>
+          <li>
+            <b>Write-intent prefetch.</b> Fetch the slot ready for writing
+            before locking. Measured: it was slower on a hot key, because it
+            takes the line away from every other core.
+          </li>
+          <li>
+            <b>Per-slot spinlock + read-only denials.</b> A version lock inside
+            each <span data-claim="rl.design.slot_bytes">64-byte</span> slot,
+            held for a few dozen instructions, and quiet denials decided from a
+            snapshot. <span class="pd-chosen">✓ chosen</span>
+          </li>
+        </ul>
+      </dd>
+    </div>
+    <div>
+      <dt>Decision</dt>
+      <dd>
+        Lock only the key's own slot, spin briefly with exponential backoff
+        before yielding, and deny over-limit keys without writing when nothing
+        would change.
+      </dd>
+    </div>
+    <div>
+      <dt>Why</dt>
+      <dd>
+        The critical section is a few dozen instructions, so a waiting thread
+        spins with exponentially longer pauses instead of going to sleep, which
+        also keeps it from pulling the cache line away from the holder, and
+        yields only in case the holder was preempted. Because the lock lives in
+        the key's own slot, decisions for different keys never take the same
+        lock, and a key a thread has just seen denied can be denied again from a
+        snapshot without taking it.
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-results"
+  aria-labelledby="pd-results-h"
+  data-toc="Results"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">05</span> Results
+  </p>
+  <h3 class="pd-h3" id="pd-results-h" tabindex="-1">
+    What the benchmarks measure
+  </h3>
+  <ul class="pd-metrics">
+    <li>
+      <span class="v" data-claim="rl.hot_denied.t8.ubuntu-wsl2">153.3M</span
+      ><span class="l"
+        >calls per second on one hot key that is over its limit, so almost every
+        call is denied, at 8 threads on
+        <span
+          data-claim="rl.hot_denied.t8.ubuntu-wsl2"
+          data-claim-field="environment"
+          >Ubuntu on WSL2</span
+        >; range
+        <span
+          data-claim="rl.hot_denied.t8.ubuntu-wsl2"
+          data-claim-field="spread"
+          >116.7–178.2M</span
+        ></span
+      ><span class="pd-src"
+        >median of
+        <span data-claim="rl.hot_denied.t8.ubuntu-wsl2" data-claim-field="n"
+          >10 runs</span
+        ></span
+      >
+    </li>
+    <li>
+      <span class="v" data-claim="rl.scaling.hot_denied.ubuntu-wsl2">3.5×</span
+      ><span class="l"
+        >as many denied calls per second at 8 threads as at 1, on the same hot
+        key, on
+        <span
+          data-claim="rl.scaling.hot_denied.ubuntu-wsl2"
+          data-claim-field="environment"
+          >Ubuntu on WSL2</span
+        >; range
+        <span
+          data-claim="rl.scaling.hot_denied.ubuntu-wsl2"
+          data-claim-field="spread"
+          >2.5–3.9×</span
+        ></span
+      ><span class="pd-src"
+        >median of
+        <span
+          data-claim="rl.scaling.hot_denied.ubuntu-wsl2"
+          data-claim-field="n"
+          >10 runs</span
+        ></span
+      >
+    </li>
+    <li>
+      <span class="v" data-claim="rl.memory.k1000000.short.ubuntu-wsl2"
+        >134.2</span
+      ><span class="l"
+        >heap bytes per key with 1,000,000 short keys, counted by a
+        heap-accounting allocator on
+        <span
+          data-claim="rl.memory.k1000000.short.ubuntu-wsl2"
+          data-claim-field="environment"
+          >Ubuntu on WSL2</span
+        >; range
+        <span
+          data-claim="rl.memory.k1000000.short.ubuntu-wsl2"
+          data-claim-field="spread"
+          >134.2–134.2</span
+        ></span
+      ><span class="pd-src"
+        >median of
+        <span
+          data-claim="rl.memory.k1000000.short.ubuntu-wsl2"
+          data-claim-field="n"
+          >10 runs</span
+        ></span
+      >
+    </li>
+    <li>
+      <span class="v" data-claim="rl.hot_denied.t8.windows-native">50.9M</span
+      ><span class="l"
+        >calls per second on the same hot-key workload on
+        <span
+          data-claim="rl.hot_denied.t8.windows-native"
+          data-claim-field="environment"
+          >Windows 11, native</span
+        >, same laptop; range
+        <span
+          data-claim="rl.hot_denied.t8.windows-native"
+          data-claim-field="spread"
+          >35.4–67.7M</span
+        >. Against the first figure:
+        <span data-claim="rl.cmp.hot_denied.t8"
+          >faster on Ubuntu on WSL2 by ~3.0×, medians of 10 runs each</span
+        ></span
+      ><span class="pd-src"
+        >median of
+        <span data-claim="rl.hot_denied.t8.windows-native" data-claim-field="n"
+          >10 runs</span
+        ></span
+      >
+    </li>
+  </ul>
+  <div class="pd-prose">
+    <p>
+      The library has two benchmark programs: <code>rl_bench</code>, built on
+      Google Benchmark, and <code>rl_latency</code>. Together they measure:
+    </p>
+    <ul>
+      <li>
+        throughput as <code>wall_ops/s</code> (all threads' calls divided by
+        wall time) across thread counts, for one hot key, many shared keys and
+        per-thread keys;
+      </li>
+      <li>
+        the amortized time per call on a single thread (wall time divided by
+        calls), and the cost of inserting new keys;
+      </li>
+      <li>latency percentiles, from <code>rl_latency</code>;</li>
+      <li>the overhead of read-only inspection with <code>inspect()</code>;</li>
+      <li>memory per tracked key.</li>
+    </ul>
+    <p>
+      Each figure above is the median of 10 interleaved runs on one laptop,
+      under Ubuntu on WSL2 (GCC 15.2, <code>-O3</code>) and under native Windows
+      11 (MSVC 19.43, <code>/O2</code>), with the lowest and highest run as its
+      range. Why the hot-key workload is slower on Windows is a hypothesis, not
+      verified: MSVC and GCC generate different code, and under MSVC
+      <code>FastClock</code> falls back to <code>steady_clock</code>.
+    </p>
+    <p>
+      The README section
+      <a
+        href="https://github.com/BrianKYildirim/ratelimit-cpp/blob/eef537d7e8d48686dc88410bceb9dfecce95aa28/README.md#performance-what-i-measured-and-how"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Performance: what I measured and how</a
+      >
+      describes how each benchmark is run, the method and both machines, with
+      full tables for both environments (as of <code>eef537d</code>). The
+      playground above runs the library itself, compiled to WebAssembly, on a
+      virtual clock with synthetic traffic; it shows no timings and measures
+      nothing about native or multithreaded speed.
+    </p>
+  </div>
+</section>

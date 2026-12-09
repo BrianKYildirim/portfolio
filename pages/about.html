@@ -1,142 +1,162 @@
 <!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="author" content="Brian Kasim Yildirim">
-    <meta name="description" content="About Me">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="author" content="Brian Kasim Yildirim" />
+    <meta name="description" content="About Me" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>About Me</title>
-</head>
+  </head>
 
-<body>
+  <body>
     <section>
-        <div class="signal-button">
-            <div class="signal-circle"></div>Open to SWE internships
+      <div class="signal-button">
+        <div class="signal-circle"></div>
+        Open to SWE internships
+      </div>
+
+      <h1 class="header-name">Brian Yildirim</h1>
+      <h2 class="larger-h2">
+        <span class="muted">Software Engineer • </span
+        ><span class="accent">systems & full stack</span>
+      </h2>
+      <p class="paragraph-muted">
+        I build
+        <span class="boldened">practical systems and full-stack apps</span> —
+        from a sharded C++ rate limiter to a career platform for resume
+        feedback. I care about things that are fast, tested, and easy to run.
+      </p>
+
+      <a href="#projects" data-page="projects" class="accent-button"
+        >View projects ⟶</a
+      >
+      <a href="static/Brian_Yildirim.pdf" target="_blank" class="normal-button"
+        >Resume</a
+      >
+
+      <div class="break"></div>
+
+      <div class="projects-header">
+        <h3 class="smaller-h3 muted mono">FEATURED PROJECTS</h3>
+        <a href="#projects" data-page="projects" class="all-projects-link mono"
+          >All projects →</a
+        >
+      </div>
+      <div class="projects-container">
+        <div class="project-card">
+          <span class="project-number mono muted">01</span>
+          <div class="project-content">
+            <h4 class="project-title boldened">StrivoAI</h4>
+            <p class="paragraph-muted">
+              AI powered career platform to help users improve their resumes,
+              professional profiles, and overall job-search readiness.
+            </p>
+            <div class="project-tags mono muted">
+              TypeScript • React • Supabase • PostgreSQL • Docker • Stripe
+            </div>
+          </div>
         </div>
 
-        <h1 class="header-name">Brian Yildirim</h1>
-        <h2 class="larger-h2"><span class="muted">Software Engineer • </span><span class="accent">systems & full
-                stack</span></h2>
-        <p class="paragraph-muted">I build <span class="boldened">practical systems and full-stack apps</span> — from a
-            sharded C++ rate limiter to a resume scoring + career platform. I care about things that are fast, tested,
-            and easy to run.</p>
-
-        <a href="#projects" data-page="projects" class="accent-button">View projects ⟶</a>
-        <a href="static/Brian_Yildirim.pdf" target="_blank" class="normal-button">Resume</a>
-
-        <div class="break"></div>
-
-        <div class="projects-header">
-            <h3 class="smaller-h3 muted mono">FEATURED PROJECTS</h3>
-            <a href="#projects" data-page="projects" class="all-projects-link mono">All projects →</a>
-        </div>
-        <div class="projects-container">
-            <div class="project-card">
-                <span class="project-number mono muted">01</span>
-                <div class="project-content">
-                    <h4 class="project-title boldened">StrivoAI</h4>
-                    <p class="paragraph-muted">AI powered career platform to help users improve their resumes,
-                        professional profiles, and overall job-search readiness.</p>
-                    <div class="project-tags mono muted">TypeScript • React • Supabase • PostgreSQL • Docker • Stripe
-                    </div>
-                </div>
-
+        <div class="project-card">
+          <span class="project-number mono muted">02</span>
+          <div class="project-content">
+            <h4 class="project-title boldened">C++ Rate Limiter</h4>
+            <p class="paragraph-muted">
+              Sharded token bucket with lock-free lookups, exact integer refill
+              arithmetic and production-grade packaging.
+            </p>
+            <div class="project-tags mono muted">
+              C++20 • CMake • Google Benchmark • gtest
             </div>
-
-            <div class="project-card">
-                <span class="project-number mono muted">02</span>
-                <div class="project-content">
-                    <h4 class="project-title boldened">C++ Rate Limiter</h4>
-                    <p class="paragraph-muted">High-performance token bucket with sharding, precise fixed-point math,
-                        and production-grade packaging.</p>
-                    <div class="project-tags mono muted">C++20 • CMake • Google Benchmark • gtest</div>
-                </div>
-            </div>
-
-            <div class="project-card-last">
-                <span class="project-number mono muted">03</span>
-                <div class="project-content">
-                    <h4 class="project-title boldened">Multithreaded TCP Server</h4>
-                    <p class="paragraph-muted">Key-value store protocol with persistence and concurrent clients.</p>
-                    <div class="project-tags mono muted">Python • Sockets • Threads</div>
-
-                </div>
-            </div>
+          </div>
         </div>
 
-        <div class="break"></div>
-
-        <div class="numbers-section">
-            <h3 class="smaller-h3 muted mono numbers-header">BY THE NUMBERS</h3>
-            <div class="numbers-container">
-                <div class="number-item">
-                    <div class="number-value">2.8M<span class="accent">+</span></div>
-                    <p class="number-description">impressions on a web app in <span class="boldened">16</span> months
-                    </p>
-                </div>
-                <div class="number-item">
-                    <div class="number-value">1K<span class="accent">+</span></div>
-                    <p class="number-description">MAU's for career platform web app with <span
-                            class="boldened">90%</span> satisfaction</p>
-                </div>
-                <div class="number-item-last">
-                    <div class="number-value">~40<span class="accent">ns</span></div>
-                    <p class="number-description">per rate-limiter check (<span class="boldened">25–300</span> ns)</p>
-                </div>
+        <div class="project-card-last">
+          <span class="project-number mono muted">03</span>
+          <div class="project-content">
+            <h4 class="project-title boldened">Multithreaded TCP Server</h4>
+            <p class="paragraph-muted">
+              Key-value store protocol with persistence and concurrent clients.
+            </p>
+            <div class="project-tags mono muted">
+              Python • Sockets • Threads
             </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="break"></div>
+
+      <div class="numbers-section">
+        <h3 class="smaller-h3 muted mono numbers-header">BY THE NUMBERS</h3>
+        <div class="numbers-container">
+          <div class="number-item-last">
+            <div class="number-value">2.8M<span class="accent">+</span></div>
+            <p class="number-description">
+              impressions on a web app in
+              <span class="boldened">16</span> months
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="break"></div>
+
+      <div class="skills-hobbies-container">
+        <div class="skills-section">
+          <h3 class="smaller-h3 muted mono skills-header">SKILLS & TOOLS</h3>
+          <div class="skills-container">
+            <div class="skill-item">
+              <h4 class="skill-category mono muted">Languages</h4>
+              <p class="skill-description">
+                Python, C++, TypeScript, JavaScript, SQL
+              </p>
+            </div>
+            <div class="skill-item">
+              <h4 class="skill-category mono muted">Frameworks</h4>
+              <p class="skill-description">
+                React, Next.js, Vite, Node, FastAPI, Flask, NumPy
+              </p>
+            </div>
+            <div class="skill-item">
+              <h4 class="skill-category mono muted">Data</h4>
+              <p class="skill-description">PostgreSQL</p>
+            </div>
+            <div class="skill-item">
+              <h4 class="skill-category mono muted">Infra</h4>
+              <p class="skill-description">
+                AWS (EC2, S3, RDS), Docker, GitHub Actions
+              </p>
+            </div>
+            <div class="skill-item">
+              <h4 class="skill-category mono muted">Build & test</h4>
+              <p class="skill-description">CMake, gtest, Google Benchmark</p>
+            </div>
+          </div>
         </div>
 
-        <div class="break"></div>
+        <div class="break skills-hobbies-break"></div>
 
-        <div class="skills-hobbies-container">
-            <div class="skills-section">
-                <h3 class="smaller-h3 muted mono skills-header">SKILLS & TOOLS</h3>
-                <div class="skills-container">
-                    <div class="skill-item">
-                        <h4 class="skill-category mono muted">Languages</h4>
-                        <p class="skill-description">Python, C++, TypeScript, JavaScript, SQL</p>
-                    </div>
-                    <div class="skill-item">
-                        <h4 class="skill-category mono muted">Frameworks</h4>
-                        <p class="skill-description">React, Next.js, Vite, Node, FastAPI, Flask, NumPy</p>
-                    </div>
-                    <div class="skill-item">
-                        <h4 class="skill-category mono muted">Data</h4>
-                        <p class="skill-description">PostgreSQL</p>
-                    </div>
-                    <div class="skill-item">
-                        <h4 class="skill-category mono muted">Infra</h4>
-                        <p class="skill-description">AWS (EC2, S3, RDS), Docker, GitHub Actions</p>
-                    </div>
-                    <div class="skill-item">
-                        <h4 class="skill-category mono muted">Build & test</h4>
-                        <p class="skill-description">CMake, gtest, Google Benchmark</p>
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="break skills-hobbies-break"></div>
-
-            <div class="hobbies-section">
-                <h3 class="smaller-h3 muted mono hobbies-header">HOBBIES & INTERESTS</h3>
-                <p class="hobbies-description">When I'm away from the keyboard, here are a few things I enjoy learning
-                    about:</p>
-                <div class="hobbies-container">
-                    <span class="hobby-tag">Chess</span>
-                    <span class="hobby-tag">Exercise Science</span>
-                    <span class="hobby-tag">Guitar</span>
-                    <span class="hobby-tag">Computer Science</span>
-                    <span class="hobby-tag">Superheroes</span>
-                    <span class="hobby-tag">Psychology</span>
-                </div>
-            </div>
+        <div class="hobbies-section">
+          <h3 class="smaller-h3 muted mono hobbies-header">
+            HOBBIES & INTERESTS
+          </h3>
+          <p class="hobbies-description">
+            When I'm away from the keyboard, here are a few things I enjoy
+            learning about:
+          </p>
+          <div class="hobbies-container">
+            <span class="hobby-tag">Chess</span>
+            <span class="hobby-tag">Exercise Science</span>
+            <span class="hobby-tag">Guitar</span>
+            <span class="hobby-tag">Computer Science</span>
+            <span class="hobby-tag">Superheroes</span>
+            <span class="hobby-tag">Psychology</span>
+          </div>
         </div>
+      </div>
 
-        <div class="break"></div>
-
+      <div class="break"></div>
     </section>
-</body>
-
+  </body>
 </html>

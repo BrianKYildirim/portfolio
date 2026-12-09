@@ -1,0 +1,573 @@
+<section
+  class="pd-section"
+  id="pd-overview"
+  aria-labelledby="pd-overview-h"
+  data-toc="Overview"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">01</span> Overview
+  </p>
+  <h3 class="pd-h3" id="pd-overview-h" tabindex="-1">
+    One endpoint that says whether an upload is usable
+  </h3>
+  <div class="pd-prose">
+    <p>
+      Image Quality Gate is a REST microservice that scores an uploaded image
+      for sharpness and brightness and returns a single <code>is_ok</code>. An
+      upload pipeline can call it before storing a photo and ask the user to
+      retake a blurry or badly lit one, instead of discovering the problem
+      later.
+    </p>
+    <p>
+      An image passes when <code>blur_score ≥ BLUR_MIN</code> and
+      <code>BRIGHT_MIN ≤ brightness ≤ BRIGHT_MAX</code>. The response also
+      carries both scores, the processed size and the thresholds that were
+      applied.
+    </p>
+  </div>
+  <dl class="pd-facts">
+    <div>
+      <dt>Timeline</dt>
+      <dd>May – Jun 2025</dd>
+    </div>
+    <div>
+      <dt>Endpoints</dt>
+      <dd>
+        <code>POST /quality</code>, <code>POST /quality/diagnostics</code>,
+        <code>GET /quality/config</code>, <code>GET /health</code>,
+        <code>GET /version</code>, <code>GET /metrics</code>
+      </dd>
+    </div>
+    <div>
+      <dt>Stack</dt>
+      <dd>Python, FastAPI, OpenCV, Pillow, NumPy, Docker</dd>
+    </div>
+    <div>
+      <dt>Limits</dt>
+      <dd>
+        <span data-claim="iqg.config.max_upload_mb">6 MB</span> upload,
+        <span
+          data-claim-waiver="MAX_IMAGE_PIXELS default 25,000,000 (iqg.config.max_image_pixels) in megapixels"
+          >25 MP</span
+        >
+        pixel limit checked before decoding, images scaled to
+        <span data-claim="iqg.config.resize_max_dim">1600 px</span> on the long
+        side
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-demo"
+  data-toc="Try it"
+  aria-labelledby="pd-demo-h"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">02</span> Try it
+  </p>
+  <div class="demo" data-demo="iqg">
+    <div class="demo-head">
+      <div>
+        <h3 class="demo-title" id="pd-demo-h" tabindex="-1">
+          Try the Image Quality Gate
+        </h3>
+        <p class="demo-desc">
+          Use any image, or a sample. The service's own Python code analyzes it
+          in this tab and shows its real measurements, checks and diagnostics.
+        </p>
+      </div>
+      <span class="demo-pill">Runs in your browser</span>
+    </div>
+    <div class="fidelity">
+      <span class="fidelity-label"
+        >The real pipeline, in Python, in your browser</span
+      >
+      <p>
+        Every measurement, check and diagnostic here comes from
+        image-quality-gate's own code at commit
+        <code data-pyodide-pin="iqg">e7fcab7</code>, running in Pyodide
+        <span data-pyodide-fact="iqg:pyodide.version">314.0.7</span> (CPython
+        compiled to WebAssembly) in this tab. Your image is not uploaded.
+      </p>
+      <details>
+        <summary>What runs here</summary>
+        <ul>
+          <li>
+            Source:
+            <a
+              href="https://github.com/BrianKYildirim/image-quality-gate/tree/e7fcab76ab094ecfb6f784fdbc6767164a6ec563"
+              target="_blank"
+              rel="noopener noreferrer"
+              >the image-quality-gate tree at this commit</a
+            >, the
+            <a
+              href="scripts/demos/iqg-py/iqg.manifest.json"
+              target="_blank"
+              rel="noopener noreferrer"
+              >build manifest</a
+            >
+            and the
+            <a
+              href="scripts/demos/iqg-py/app/services/pipeline.py"
+              target="_blank"
+              rel="noopener noreferrer"
+              >entry module</a
+            >.
+          </li>
+          <li>
+            The entry is <code>app/services/pipeline.py</code>, the module the
+            service's <code>POST /quality</code> and
+            <code>POST /quality/diagnostics</code> routes run through.
+            Thresholds and limits come from the real
+            <code>app/core/config.py</code>. This tab has no
+            <code>.env</code> file or environment variables, so the settings are
+            <code>config.py</code>'s defaults until you override a threshold.
+          </li>
+          <li>
+            The Python runtime and its packages load from
+            <code>cdn.jsdelivr.net</code> at a pinned version on your first run.
+            The service code and two small wheels it needs (pydantic-settings
+            and python-dotenv) come from this site. The manifest records the
+            sha256 of every file the demo loads. Your browser checks the package
+            lock and the files from this site against it, and Pyodide checks
+            each package against that lock. The core runtime files load from
+            Pyodide's versioned CDN path without that check. This site's
+            automated checks hash every listed file and verify that the vendored
+            code is identical to the commit above.
+          </li>
+          <li>
+            Parity: a test runs every fixture through the native service and
+            through this build. It requires the same decisions, image facts and
+            errors, and lets floating-point results differ only within the
+            tolerances in the manifest: the blur score by at most
+            <span data-claim="iqg.parity.tolerance.blur_score">0.01</span> times
+            its value, and brightness by at most
+            <span data-claim="iqg.parity.tolerance.brightness">0.01</span> gray
+            levels. The manifest also bounds the brightness spread, the gray and
+            Laplacian extremes, the Laplacian mean and the histogram.
+          </li>
+          <li>
+            Differences from native:
+            <ul>
+              <li>
+                Library versions: OpenCV
+                <span data-pyodide-fact="iqg:pyodide.libraries.opencv"
+                  >4.11.0</span
+                >
+                here and
+                <span data-pyodide-fact="iqg:native.opencv">5.0.0</span>
+                natively; Pillow
+                <span data-pyodide-fact="iqg:pyodide.libraries.pillow"
+                  >12.2.0</span
+                >
+                with the IJG libjpeg
+                <span data-pyodide-fact="iqg:pyodide.libraries.libjpeg"
+                  >9.0</span
+                >
+                JPEG decoder here, and Pillow
+                <span data-pyodide-fact="iqg:native.pillow">13.0.0</span> with
+                libjpeg-turbo
+                <span data-pyodide-fact="iqg:native.libjpeg_turbo">3.2.0</span>
+                natively; numpy
+                <span data-pyodide-fact="iqg:pyodide.libraries.numpy"
+                  >2.4.6</span
+                >
+                here and
+                <span data-pyodide-fact="iqg:native.numpy">2.4.6</span>
+                natively; Python
+                <span data-pyodide-fact="iqg:pyodide.python">3.14.2</span> here
+                and
+                <span data-pyodide-fact="iqg:native.python">3.11.18</span>
+                natively.
+              </li>
+              <li>
+                On the parity fixtures, only some JPEG photos scored
+                differently, all within the tolerances above, and every PNG
+                matched exactly. The likely cause is the different JPEG decoder
+                and library versions.
+              </li>
+              <li>One thread.</li>
+              <li>
+                Memory is limited by WebAssembly's 32-bit address space and by
+                your browser, so a very large image can run out of memory here
+                when the service would not.
+              </li>
+              <li>
+                A result within the tolerance of a threshold carries a note
+                saying the native service could decide differently.
+              </li>
+              <li>
+                Stage timings are measured in your browser and say nothing about
+                the service's speed.
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </details>
+    </div>
+    <div class="demo-mount"></div>
+    <div class="demo-status">
+      <span role="status" aria-live="polite"></span
+      ><button class="btn-ghost" type="button">Reset</button>
+    </div>
+  </div>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-how-it-works"
+  aria-labelledby="pd-how-it-works-h"
+  data-toc="How it works"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">03</span> How it works
+  </p>
+  <h3 class="pd-h3" id="pd-how-it-works-h" tabindex="-1">
+    Five steps from upload to is_ok
+  </h3>
+  <figure class="pd-diagram">
+    <div class="pd-flow">
+      <div class="pd-node">
+        validate<small
+          >type, ≤
+          <span data-claim="iqg.config.max_upload_mb">6 MB</span></small
+        >
+      </div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node">
+        normalize<small
+          >≤
+          <span
+            data-claim-waiver="MAX_IMAGE_PIXELS default 25,000,000 (iqg.config.max_image_pixels) in megapixels"
+            >25 MP</span
+          >
+          before decode, EXIF, ≤
+          <span data-claim="iqg.config.resize_max_dim">1600 px</span>
+          Lanczos</small
+        >
+      </div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node">grayscale</div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node is-focus">
+        score<small>variance of Laplacian, mean</small>
+      </div>
+      <span class="pd-edge" aria-hidden="true"></span>
+      <div class="pd-node">decide<small>thresholds</small></div>
+    </div>
+    <figcaption>
+      Normalizing first means a rotated photo scores the same as an upright one,
+      and a huge photo is scored at no more than
+      <span data-claim="iqg.config.resize_max_dim">1600 px</span> on the long
+      side.
+    </figcaption>
+  </figure>
+  <div class="pd-sub">
+    <h4 class="pd-h4">Why the variance of the Laplacian measures focus</h4>
+    <div class="pd-prose">
+      <p>
+        The Laplacian is a second derivative: it is near zero where brightness
+        changes smoothly and large where it changes abruptly, at edges. A sharp
+        image has many strong edges, so its Laplacian values spread widely and
+        their variance is high. Blur softens edges, the values cluster near
+        zero, and the variance drops.
+      </p>
+    </div>
+    <figure class="pd-code">
+      <figcaption>
+        <span>app/services/quality.py</span>
+        <span class="pd-src">as of <code>e61761f</code></span
+        ><a
+          href="https://github.com/BrianKYildirim/image-quality-gate/blob/e61761fb933d03f8d484ce124d708fedb8932152/app/services/quality.py#L37-L46"
+          target="_blank"
+          rel="noopener noreferrer"
+          >view on GitHub</a
+        >
+      </figcaption>
+      <pre tabindex="0"><code>def laplacian(gray: np.ndarray) -&gt; np.ndarray:
+    return cv2.Laplacian(gray, cv2.CV_64F)
+
+
+def variance_of_laplacian(gray: np.ndarray) -&gt; float:
+    return float(laplacian(gray).var())
+
+
+def brightness(gray: np.ndarray) -&gt; float:
+    return float(gray.mean())</code></pre>
+    </figure>
+  </div>
+  <div class="pd-sub">
+    <h4 class="pd-h4">A small service, run like a real one</h4>
+    <div class="pd-prose">
+      <ul>
+        <li>
+          FastAPI with Pydantic settings: every threshold and limit is an
+          environment variable with a validated default.
+        </li>
+        <li>
+          Middleware echoes an incoming <code>X-Request-ID</code> or generates
+          one, so a request can be traced through JSON logs.
+        </li>
+        <li>
+          The Prometheus instrumentator exposes request metrics at
+          <code>/metrics</code>.
+        </li>
+        <li>
+          The Docker image runs two uvicorn workers; CI runs ruff, black, mypy
+          and pytest on every push.
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-challenge"
+  aria-labelledby="pd-challenge-h"
+  data-toc="Engineering challenge"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">04</span> Engineering challenge
+  </p>
+  <h3 class="pd-h3" id="pd-challenge-h" tabindex="-1">
+    Picking a blur threshold from data instead of by eye
+  </h3>
+  <dl class="pd-decision">
+    <div>
+      <dt>The problem</dt>
+      <dd>
+        The blur score depends on image content and resolution as much as on
+        focus, so no single <code>BLUR_MIN</code> is right for every source of
+        images.
+      </dd>
+    </div>
+    <div>
+      <dt>Options considered</dt>
+      <dd>
+        <ul>
+          <li>
+            <b>A fixed, hand-picked value.</b> Quick, but tuned to whatever
+            images happened to be on hand.
+          </li>
+          <li>
+            <b>A labelled sharp/blurry set.</b> Accurate, but someone has to
+            label it for every new source.
+          </li>
+          <li>
+            <b>Otsu's method over a folder's scores.</b> Unsupervised and
+            repeatable.
+          </li>
+        </ul>
+      </dd>
+    </div>
+    <div>
+      <dt>Decision</dt>
+      <dd>
+        <code>scripts/tune_blur.py</code> scores a folder of representative
+        images with a copy of the service's preprocessing and scoring and
+        suggests <code>BLUR_MIN</code> with Otsu's method over the log<sub
+          >10</sub
+        >
+        of the blur scores, plus brightness bounds from the central
+        <span data-claim="iqg.design.tune_brightness_central_pct">95%</span> of
+        brightness values.
+      </dd>
+    </div>
+    <div>
+      <dt>Why</dt>
+      <dd>
+        Otsu's method picks the split that maximizes the variance between the
+        two groups, which separates a "sharp" cluster from a "blurry" one
+        without labels; the log scale matches how blur scores spread over orders
+        of magnitude.
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-results"
+  aria-labelledby="pd-results-h"
+  data-toc="Results"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">05</span> Results
+  </p>
+  <h3 class="pd-h3" id="pd-results-h" tabindex="-1">What has been measured</h3>
+  <ul class="pd-metrics">
+    <li>
+      <span class="v">Live</span
+      ><span class="l"
+        >the pipeline's own stage timings, measured by your browser in Pyodide
+        in the demo above; they describe this browser, not the server</span
+      ><span class="pd-src">Live in demo</span>
+    </li>
+    <li>
+      <span
+        class="v"
+        data-claim="iqg.limits.png_bomb_12000x12000.before.rss_growth_mib.ubuntu-wsl2"
+        >825 MiB</span
+      ><span class="l"
+        >peak memory growth of the server for one small PNG that decodes to
+        12000 × 12000 pixels, before the input limits (code at
+        <code>8e47d74</code>, which decoded the whole image), on
+        <span
+          data-claim="iqg.limits.png_bomb_12000x12000.before.rss_growth_mib.ubuntu-wsl2"
+          data-claim-field="environment"
+          >Ubuntu on WSL2</span
+        >; range
+        <span
+          data-claim="iqg.limits.png_bomb_12000x12000.before.rss_growth_mib.ubuntu-wsl2"
+          data-claim-field="spread"
+          >825–825 MiB</span
+        ></span
+      ><span class="pd-src"
+        >median of
+        <span
+          data-claim="iqg.limits.png_bomb_12000x12000.before.rss_growth_mib.ubuntu-wsl2"
+          data-claim-field="n"
+          >5 runs</span
+        ></span
+      >
+    </li>
+    <li>
+      <span
+        class="v"
+        data-claim="iqg.limits.png_bomb_12000x12000.after.rss_growth_mib.ubuntu-wsl2"
+        >0.9 MiB</span
+      ><span class="l"
+        >peak memory growth for the same PNG with the input limits, which reject
+        it from its header before any pixels are decoded, on
+        <span
+          data-claim="iqg.limits.png_bomb_12000x12000.after.rss_growth_mib.ubuntu-wsl2"
+          data-claim-field="environment"
+          >Ubuntu on WSL2</span
+        >; range
+        <span
+          data-claim="iqg.limits.png_bomb_12000x12000.after.rss_growth_mib.ubuntu-wsl2"
+          data-claim-field="spread"
+          >0.9–0.9 MiB</span
+        ></span
+      ><span class="pd-src"
+        >median of
+        <span
+          data-claim="iqg.limits.png_bomb_12000x12000.after.rss_growth_mib.ubuntu-wsl2"
+          data-claim-field="n"
+          >5 runs</span
+        ></span
+      >
+    </li>
+    <li>
+      <span
+        class="v"
+        data-claim="iqg.limits.upload_100mib_content_length.after.elapsed_ms.ubuntu-wsl2"
+        >1.1 ms</span
+      ><span class="l"
+        >to answer 413 to a
+        <span
+          data-claim-waiver="size of the probe's test upload, a workload parameter, not a measurement"
+          >100 MiB</span
+        >
+        upload with the input limits, without reading the body, on
+        <span
+          data-claim="iqg.limits.upload_100mib_content_length.after.elapsed_ms.ubuntu-wsl2"
+          data-claim-field="environment"
+          >Ubuntu on WSL2</span
+        >; range
+        <span
+          data-claim="iqg.limits.upload_100mib_content_length.after.elapsed_ms.ubuntu-wsl2"
+          data-claim-field="spread"
+          >0.7–2.3 ms</span
+        ></span
+      ><span class="pd-src"
+        >median of
+        <span
+          data-claim="iqg.limits.upload_100mib_content_length.after.elapsed_ms.ubuntu-wsl2"
+          data-claim-field="n"
+          >5 runs</span
+        ></span
+      >
+    </li>
+    <li>
+      <span
+        class="v"
+        data-claim="iqg.sharp_small.current_quality.delta.ubuntu-wsl2"
+        >+0.06</span
+      ><span class="l"
+        >ms added to each <code>POST /quality</code> request for a small sharp
+        image by diagnostics and the input limits, paired per round against the
+        code before them, on
+        <span
+          data-claim="iqg.sharp_small.current_quality.delta.ubuntu-wsl2"
+          data-claim-field="environment"
+          >Ubuntu on WSL2</span
+        >; 25th to 75th percentile
+        <span
+          data-claim="iqg.sharp_small.current_quality.delta.ubuntu-wsl2"
+          data-claim-field="spread"
+          >−0.19 to +0.29 ms</span
+        >, which includes zero: no measurable change</span
+      ><span class="pd-src"
+        >pooled median of
+        <span
+          data-claim="iqg.sharp_small.current_quality.delta.ubuntu-wsl2"
+          data-claim-field="n"
+          >5 sessions</span
+        ></span
+      >
+    </li>
+  </ul>
+  <div class="pd-prose">
+    <p>
+      The service's benchmark script, <code>scripts/bench_quality.py</code>,
+      compares the code with an older version over real HTTP: it starts one
+      single-worker server per variant and reports the paired difference per
+      round of requests. It also times the image pipeline in-process. An
+      input-limits probe sends each test request to a fresh server, 5 times per
+      case and code version. The runner does 5 benchmark sessions and the probe
+      per environment, on one laptop, under Ubuntu on WSL2 and under native
+      Windows 11. Sustained throughput under load has not been measured. The
+      README section
+      <a
+        href="https://github.com/BrianKYildirim/image-quality-gate/blob/f5bcf02b8167eb13c5de30537b228c6654c60bc0/README.md#performance"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Performance</a
+      >
+      (as of <code>f5bcf02</code>) describes the method and the machine, with
+      full tables for both environments.
+    </p>
+  </div>
+</section>
+
+<section
+  class="pd-section"
+  id="pd-lessons"
+  aria-labelledby="pd-lessons-h"
+  data-toc="Lessons learned"
+>
+  <p class="pd-eyebrow smaller-h3 muted mono">
+    <span class="pd-num">06</span> Lessons learned
+  </p>
+  <h3 class="pd-h3" id="pd-lessons-h" tabindex="-1">
+    A score is only as good as what it can't see
+  </h3>
+  <div class="pd-prose">
+    <p>
+      The blur score is content-dependent: a sharp photo of a smooth,
+      textureless surface scores low, and darkening an image lowers its score
+      too, because it shrinks every edge. The Underexposed sample in the demo
+      shows both checks failing at once.
+    </p>
+    <p>
+      Pin computer-vision dependencies: OpenCV's grayscale rounding changed
+      between 4.x and 5.x, enough to move scores slightly, and
+      <code>requirements.txt</code> doesn't pin
+      <code>opencv-python-headless</code>.
+    </p>
+  </div>
+</section>
