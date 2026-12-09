@@ -1,50 +1,69 @@
 <!doctype html>
 <html lang="en">
-
-<!--
+  <!--
 WRITTEN BY: Brian Kasim Yildirim
 EMAIL: byildiri@uci.edu
 -->
 
-<head>
-  <meta charset="utf-8">
-  <meta name="author" content="Brian Kasim Yildirim">
-  <meta name="description" content="Personal Portfolio">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="styles/main.css">
-  <link rel="icon" type="image/x-icon" href="static/portfoliologo.ico">
-  <title>Brian Yildirim</title>
-</head>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="author" content="Brian Kasim Yildirim" />
+    <meta name="description" content="Personal Portfolio" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="styles/project-detail.css" />
+    <link rel="icon" type="image/x-icon" href="static/portfoliologo.ico" />
+    <title>Brian Yildirim</title>
+  </head>
 
-<body>
-  <header class="navbar">
-    <a href="#about" data-page="about" class="nav-logo">brian<span class="accent">.</span>y</a>
-    <div class="nav">
-      <a href="#about" data-page="about" class="navbar-link">Home</a>
-      <a href="#projects" data-page="projects" class="navbar-link">Projects</a>
-      <a href="#experience" data-page="experience" class="navbar-link">Experience</a>
-      <a href="#coursework" data-page="coursework" class="navbar-link">Coursework</a>
-    </div>
-  </header>
-
-  <main id="content">
-
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-content">
-      <h1 class="footer-title">Let’s build something useful.</h1>
-      <p class="footer-description">I’m seeking software engineering internships where I can ship reliable systems and
-        learn from great teams.</p>
-      <div class="footer-links">
-        <a href="mailto:byildiri@uci.edu" class="footer-button footer-button-primary">Email me</a>
-        <a href="https://github.com/BrianKYildirim" target="_blank" class="footer-button">GitHub</a>
-        <a href="https://www.linkedin.com/in/brianyildirim/" target="_blank" class="footer-button">LinkedIn</a>
+  <body>
+    <header class="navbar">
+      <a href="#about" data-page="about" class="nav-logo"
+        >brian<span class="accent">.</span>y</a
+      >
+      <div class="nav">
+        <a href="#about" data-page="about" class="navbar-link">Home</a>
+        <a href="#projects" data-page="projects" class="navbar-link"
+          >Projects</a
+        >
+        <a href="#coursework" data-page="coursework" class="navbar-link"
+          >Coursework</a
+        >
       </div>
-    </div>
-  </footer>
+    </header>
 
-  <script src="main.js"></script>
-</body>
+    <main id="content"></main>
 
+    <footer class="site-footer">
+      <div class="footer-content">
+        <h1 class="footer-title">Let’s build something useful.</h1>
+        <p class="footer-description">
+          I’m seeking software engineering internships where I can ship reliable
+          systems and learn from great teams.
+        </p>
+        <div class="footer-links">
+          <a
+            href="mailto:byildiri@uci.edu"
+            class="footer-button footer-button-primary"
+            >Email me</a
+          >
+          <a
+            href="https://github.com/BrianKYildirim"
+            target="_blank"
+            class="footer-button"
+            >GitHub</a
+          >
+          <a
+            href="https://www.linkedin.com/in/brianyildirim/"
+            target="_blank"
+            class="footer-button"
+            >LinkedIn</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script type="module" src="scripts/project-detail.js"></script>
+  </body>
 </html>
